@@ -1,0 +1,19 @@
+00A00093 // addi x1, x0, 10       | Setup: x1 = 10
+01400113 // addi x2, x0, 20       | Setup: x2 = 20
+002081B3 // add  x3, x1, x2       | No Hazard: x3 = 30
+00308233 // add  x4, x1, x3       | EX-to-EX Hazard: x3 is forwarded from EX/MEM to ALU input B (x4 = 40)
+001202B3 // add  x5, x4, x1       | EX-to-EX Hazard: x4 is forwarded from EX/MEM to ALU input A (x5 = 50)
+00218333 // add  x6, x3, x2       | MEM-to-EX Hazard: x3 is forwarded from MEM/WB to ALU input A (x6 = 50)
+00000013 // nop                   | Structural padding
+00502023 // sw   x5, 0(x0)        | Store 50 at Memory address 0
+00002383 // lw   x7, 0(x0)        | Load from address 0 into x7 (x7 = 50)
+00238433 // add  x8, x7, x2       | CRITICAL: Load-Use Hazard on x7! Hardware must stall here. (x8 = 70)
+00000013 // nop                   | Structural padding
+00820663 // beq  x4, x8, 12       | Branch test: 40 == 70? (Not Taken). No flush should occur.
+00100493 // addi x9, x0, 1        | Executes normally: x9 = 1
+00840663 // beq  x8, x4, 16       | Branch test: 70 != 40? (Taken). Jumps forward +16 bytes to Success Port.
+00100493 // addi x9, x0, 99       | FLUSH TEST: Should be wiped out (bubble) and never write to x9!
+00100493 // addi x9, x0, 99       | FLUSH TEST: Should be wiped out (bubble) and never write to x9!
+0000006F // jal  x0, 0            | TRAP PORT: Loop here infinitely if flushing or branching failed
+00200513 // addi x10, x0, 2       | SUCCESS PORT: Reached only if all stalls, forwards, and flushes pass!
+0000006F // jal  x0, 0            | SUCCESS LOOP: Final resting loop
