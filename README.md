@@ -124,7 +124,6 @@ python3 sw/send.py --port /dev/ttyUSB1 --baud 115200 --bin program.bin
 ```
 
 ### Compiling a Program
-
 ```bash
 riscv32-unknown-elf-gcc -march=rv32i -mabi=ilp32 -nostdlib \
   -T linker.ld program.c -o program.elf
